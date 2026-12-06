@@ -1,0 +1,26 @@
+{
+  "name": "Sawab Counting — Voice Dhikr & Tasbih Counter",
+  "short_name": "Sawab Counting",
+  "description": "Voice-activated Islamic Dhikr and 33-bead Tasbih counter for SubhanAllah, Alhamdulillah, and Allahu Akbar.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#022c22",
+  "theme_color": "#064e3b",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
