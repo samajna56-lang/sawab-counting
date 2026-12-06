@@ -1,37 +1,1088 @@
-<link rel="manifest" href="./manifest.json" /> 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sawab Counting — Voice Dhikr & Tasbih Counter</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
 
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Amiri for crisp Arabic typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          },
+          keyframes: {
+            cardPop: {
+              '0%': { transform: 'scale(1)' },
+              '40%': { transform: 'scale(1.03)' },
+              '100%': { transform: 'scale(1)' },
+            },
+            ripple: {
+              '0%': { transform: 'scale(0.95)', opacity: '0.8' },
+              '100%': { transform: 'scale(1.45)', opacity: '0' },
+            },
+            beadPulse: {
+              '0%': { transform: 'scale(0.96)' },
+              '50%': { transform: 'scale(1.03)' },
+              '100%': { transform: 'scale(1)' },
+            }
+          },
+          animation: {
+            cardPop: 'cardPop 0.3s ease-out',
+            ripple: 'ripple 1.5s infinite ease-out',
+            beadPulse: 'beadPulse 0.25s ease-out',
+          }
+        }
+      }
+    };
+  </script>
 
+  <style>
+    .islamic-pattern {
+      background-image: radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.35);
+      border-radius: 9999px;
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="bg-stone-200 dark:bg-black text-stone-800 dark:text-stone-100 min-h-screen flex items-center justify-center sm:p-4 transition-colors duration-300 selection:bg-emerald-600 selection:text-white">
 
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
 
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl max-w-xs w-full p-6 shadow-2xl transform transition-all">
+      <div class="flex items-center gap-3 text-amber-600 dark:text-amber-400 mb-2">
+        <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+        <h3 id="modal-title" class="text-base font-bold text-stone-900 dark:text-white">Reset Counts?</h3>
+      </div>
+      <p id="modal-message" class="text-xs text-stone-600 dark:text-stone-300 mb-5 leading-relaxed">
+        Are you sure you want to reset your Dhikr counts? This action cannot be undone.
+      </p>
+      <div class="flex justify-end gap-2.5">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition cursor-pointer">
+          Cancel
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition cursor-pointer">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
 
+  <!-- Mobile App Shell -->
+  <div class="w-full max-w-md h-screen sm:h-[820px] sm:max-h-[92vh] bg-stone-50 dark:bg-stone-950 sm:rounded-[2.25rem] sm:border-[6px] sm:border-stone-800 dark:sm:border-stone-800 shadow-2xl flex flex-col overflow-hidden relative">
 
+    <!-- App Top Bar -->
+    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white islamic-pattern px-4 pt-3.5 pb-3 shadow-md shrink-0 z-10">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base font-extrabold tracking-tight text-white leading-none">Sawab Counting</h1>
+              <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">App</span>
+            </div>
+            <p class="text-[11px] text-emerald-100/80 mt-0.5">Voice Dhikr &amp; Tasbih</p>
+          </div>
+        </div>
 
+        <div class="flex items-center gap-1.5">
+          <!-- Total Badge -->
+          <div class="px-2.5 py-1 rounded-xl bg-black/25 border border-white/10 text-right mr-0.5">
+            <div class="text-[9px] uppercase tracking-wider text-emerald-200/80 leading-none">Total</div>
+            <div id="header-total-count" class="text-sm font-extrabold tabular-nums text-amber-300 leading-tight">0</div>
+          </div>
 
+          <!-- Sound Chime Toggle -->
+          <button id="toggle-sound" type="button" title="Toggle chime" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition cursor-pointer" aria-label="Toggle chime">
+            <svg id="sound-on-icon" class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+            <svg id="sound-off-icon" class="w-4 h-4 text-emerald-200/60 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z" />
+            </svg>
+          </button>
 
+          <!-- Theme Toggle -->
+          <button id="toggle-theme" type="button" title="Toggle Dark Mode" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white transition cursor-pointer" aria-label="Toggle Dark Mode">
+            <svg id="sun-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+            </svg>
+            <svg id="moon-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
 
+    <!-- Persistent Voice Bar -->
+    <section class="bg-white dark:bg-stone-900 px-3.5 py-2.5 border-b border-stone-200/80 dark:border-stone-800 shrink-0 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <button id="mic-toggle-btn" type="button" class="relative flex items-center gap-2 px-3.5 py-2 rounded-xl font-bold text-xs transition-all shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white shrink-0 cursor-pointer">
+          <span id="mic-pulse-ring" class="hidden absolute inset-0 rounded-xl bg-emerald-400 animate-ripple pointer-events-none"></span>
+          <svg id="mic-icon" class="w-4 h-4 relative z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+          <span id="mic-btn-text" class="relative z-10">Start Voice</span>
+        </button>
 
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="status-label" class="text-xs font-bold text-stone-800 dark:text-stone-100 truncate">Tap Start Voice</span>
+          </div>
+          <p id="status-subtext" class="text-[10px] text-stone-500 dark:text-stone-400 truncate">
+            Auto-detects SubhanAllah, Alhamdulillah, Allahu Akbar
+          </p>
+        </div>
 
+        <select id="voice-target-select" title="Acoustic voice target" class="text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-2 py-1.5 text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer shrink-0">
+          <option value="auto">Auto 33</option>
+          <option value="subhanallah">SubhanAllah</option>
+          <option value="alhamdulillah">Alhamdulillah</option>
+          <option value="allahuakbar">Allahu Akbar</option>
+        </select>
+      </div>
 
+      <!-- Heard Transcript Strip -->
+      <div class="bg-stone-100 dark:bg-stone-800/80 border border-stone-200/70 dark:border-stone-700/70 rounded-xl px-3 py-1.5 flex items-center gap-2">
+        <div class="flex items-end gap-0.5 h-3 shrink-0" title="Live mic audio level">
+          <span id="mic-bar-1" class="w-1 h-1.5 bg-emerald-500 rounded-full transition-all duration-75"></span>
+          <span id="mic-bar-2" class="w-1 h-2.5 bg-emerald-500 rounded-full transition-all duration-75"></span>
+          <span id="mic-bar-3" class="w-1 h-1.5 bg-emerald-500 rounded-full transition-all duration-75"></span>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 shrink-0">Heard:</span>
+        <p id="live-transcript" class="text-xs text-stone-600 dark:text-stone-300 italic truncate flex-1">
+          Waiting for voice input...
+        </p>
+      </div>
 
+      <!-- Permission Warning Banner -->
+      <div id="browser-warning" class="hidden bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-xl px-3 py-1.5 flex items-center gap-2 text-amber-900 dark:text-amber-200">
+        <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <p class="text-[11px] leading-tight">
+          <span id="browser-warning-title" class="font-bold">Mic Needed:</span>
+          <span id="browser-warning-desc">Allow microphone permission or tap the counters below.</span>
+        </p>
+      </div>
+    </section>
 
+    <!-- Scrollable App Viewport -->
+    <main class="flex-1 overflow-y-auto px-3.5 py-3 space-y-3">
 
+      <!-- TAB 1: COUNTERS VIEW -->
+      <div id="view-counters" class="space-y-3">
+        <!-- Card 1: SubhanAllah -->
+        <article id="card-subhanallah" class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border-2 border-stone-200/80 dark:border-stone-800 transition-all duration-200">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+                Glory be to Allah
+              </span>
+              <h2 class="text-base font-extrabold text-stone-900 dark:text-white mt-0.5">SubhanAllah</h2>
+            </div>
+            <p class="font-arabic text-2xl text-emerald-700 dark:text-emerald-400 select-none" dir="rtl" lang="ar">
+              سُبْحَانَ اللّٰهِ
+            </p>
+          </div>
 
+          <div class="flex items-center justify-between bg-stone-50 dark:bg-stone-950/70 border border-stone-100 dark:border-stone-800/80 rounded-xl px-4 py-2.5 mb-2.5">
+            <div>
+              <div id="count-subhanallah" class="text-3xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400 leading-none">0</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
+                <span id="cycles-subhanallah" class="font-bold text-stone-700 dark:text-stone-200">0</span> sets of 33 completed
+              </div>
+            </div>
+            <!-- 33 Progress Ring Mini -->
+            <div class="text-right">
+              <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums"><span id="mod-subhanallah">0</span> / 33</div>
+              <div class="w-20 h-1.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden mt-1.5">
+                <div id="bar-subhanallah" class="h-full bg-emerald-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
 
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="increment" data-phrase="subhanallah" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Tap +1 SubhanAllah</span>
+            </button>
+            <button type="button" data-action="reset-single" data-phrase="subhanallah" title="Reset SubhanAllah" class="p-2.5 rounded-xl bg-stone-100 hover:bg-rose-100 dark:bg-stone-800 dark:hover:bg-rose-950/60 text-stone-600 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400 transition cursor-pointer" aria-label="Reset SubhanAllah">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+            </button>
+          </div>
+        </article>
 
+        <!-- Card 2: Alhamdulillah -->
+        <article id="card-alhamdulillah" class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border-2 border-stone-200/80 dark:border-stone-800 transition-all duration-200">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/60">
+                Praise be to Allah
+              </span>
+              <h2 class="text-base font-extrabold text-stone-900 dark:text-white mt-0.5">Alhamdulillah</h2>
+            </div>
+            <p class="font-arabic text-2xl text-teal-700 dark:text-teal-400 select-none" dir="rtl" lang="ar">
+              الْحَمْدُ لِلّٰهِ
+            </p>
+          </div>
 
+          <div class="flex items-center justify-between bg-stone-50 dark:bg-stone-950/70 border border-stone-100 dark:border-stone-800/80 rounded-xl px-4 py-2.5 mb-2.5">
+            <div>
+              <div id="count-alhamdulillah" class="text-3xl font-extrabold tabular-nums text-teal-700 dark:text-teal-400 leading-none">0</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
+                <span id="cycles-alhamdulillah" class="font-bold text-stone-700 dark:text-stone-200">0</span> sets of 33 completed
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-teal-700 dark:text-teal-400 tabular-nums"><span id="mod-alhamdulillah">0</span> / 33</div>
+              <div class="w-20 h-1.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden mt-1.5">
+                <div id="bar-alhamdulillah" class="h-full bg-teal-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
 
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="increment" data-phrase="alhamdulillah" class="flex-1 py-2.5 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Tap +1 Alhamdulillah</span>
+            </button>
+            <button type="button" data-action="reset-single" data-phrase="alhamdulillah" title="Reset Alhamdulillah" class="p-2.5 rounded-xl bg-stone-100 hover:bg-rose-100 dark:bg-stone-800 dark:hover:bg-rose-950/60 text-stone-600 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400 transition cursor-pointer" aria-label="Reset Alhamdulillah">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+            </button>
+          </div>
+        </article>
 
+        <!-- Card 3: Allahu Akbar -->
+        <article id="card-allahuakbar" class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border-2 border-stone-200/80 dark:border-stone-800 transition-all duration-200">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/60">
+                Allah is the Greatest
+              </span>
+              <h2 class="text-base font-extrabold text-stone-900 dark:text-white mt-0.5">Allahu Akbar</h2>
+            </div>
+            <p class="font-arabic text-2xl text-amber-600 dark:text-amber-400 select-none" dir="rtl" lang="ar">
+              اللّٰهُ أَكْبَرُ
+            </p>
+          </div>
 
+          <div class="flex items-center justify-between bg-stone-50 dark:bg-stone-950/70 border border-stone-100 dark:border-stone-800/80 rounded-xl px-4 py-2.5 mb-2.5">
+            <div>
+              <div id="count-allahuakbar" class="text-3xl font-extrabold tabular-nums text-amber-600 dark:text-amber-400 leading-none">0</div>
+              <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
+                <span id="cycles-allahuakbar" class="font-bold text-stone-700 dark:text-stone-200">0</span> sets of 33 completed
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-bold text-amber-600 dark:text-amber-400 tabular-nums"><span id="mod-allahuakbar">0</span> / 33</div>
+              <div class="w-20 h-1.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden mt-1.5">
+                <div id="bar-allahuakbar" class="h-full bg-amber-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
 
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="increment" data-phrase="allahuakbar" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              <span>Tap +1 Allahu Akbar</span>
+            </button>
+            <button type="button" data-action="reset-single" data-phrase="allahuakbar" title="Reset Allahu Akbar" class="p-2.5 rounded-xl bg-stone-100 hover:bg-rose-100 dark:bg-stone-800 dark:hover:bg-rose-950/60 text-stone-600 hover:text-rose-600 dark:text-stone-400 dark:hover:text-rose-400 transition cursor-pointer" aria-label="Reset Allahu Akbar">
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+              </svg>
+            </button>
+          </div>
+        </article>
+      </div>
 
+      <!-- TAB 2: INTERACTIVE TASBIH BEAD VIEW -->
+      <div id="view-tasbih" class="hidden h-full flex flex-col items-center justify-between py-2">
+        <!-- Phrase Switcher Pills -->
+        <div class="grid grid-cols-3 gap-1.5 w-full bg-stone-200/80 dark:bg-stone-900 p-1 rounded-2xl border border-stone-200 dark:border-stone-800">
+          <button type="button" data-tasbih-select="subhanallah" class="tasbih-pill py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm">
+            SubhanAllah
+          </button>
+          <button type="button" data-tasbih-select="alhamdulillah" class="tasbih-pill py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-stone-600 dark:text-stone-300">
+            Alhamdulillah
+          </button>
+          <button type="button" data-tasbih-select="allahuakbar" class="tasbih-pill py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-stone-600 dark:text-stone-300">
+            Allahu Akbar
+          </button>
+        </div>
 
+        <!-- Giant Tactile Tasbih Ring -->
+        <div class="my-auto flex flex-col items-center justify-center py-3">
+          <p id="tasbih-arabic" class="font-arabic text-3xl text-emerald-700 dark:text-emerald-400 mb-1" dir="rtl" lang="ar">
+            سُبْحَانَ اللّٰهِ
+          </p>
+          <p id="tasbih-meaning" class="text-xs font-medium text-stone-500 dark:text-stone-400 mb-4">
+            Glory be to Allah
+          </p>
 
+          <button id="tasbih-tap-circle" type="button" class="relative w-56 h-56 rounded-full bg-white dark:bg-stone-900 shadow-xl border-4 border-stone-200/90 dark:border-stone-800 flex flex-col items-center justify-center active:scale-95 transition-transform cursor-pointer select-none group">
+            <!-- SVG Progress Ring -->
+            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="6" class="text-stone-100 dark:text-stone-800" />
+              <circle id="tasbih-ring-progress" cx="60" cy="60" r="52" fill="none" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-dasharray="326.72" stroke-dashoffset="326.72" class="transition-all duration-200" />
+            </svg>
 
+            <span class="text-[10px] font-bold uppercase tracking-widest text-stone-400">Bead</span>
+            <span id="tasbih-bead-count" class="text-6xl font-extrabold tabular-nums text-stone-900 dark:text-white leading-none my-1">0</span>
+            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400">of 33</span>
+            <span class="mt-2 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-950 transition">
+              Tap Anywhere to Count
+            </span>
+          </button>
 
+          <div class="mt-4 flex items-center gap-4 text-xs text-stone-600 dark:text-stone-300">
+            <div>Total: <strong id="tasbih-phrase-total" class="tabular-nums">0</strong></div>
+            <span class="text-stone-300 dark:text-stone-700">•</span>
+            <div>Sets of 33: <strong id="tasbih-phrase-sets" class="tabular-nums">0</strong></div>
+          </div>
+        </div>
 
+        <!-- Auto-Advance Toggle -->
+        <label class="w-full flex items-center justify-between bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 rounded-2xl px-4 py-2.5 cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-stone-800 dark:text-stone-100">Auto-Advance After 33</div>
+            <div class="text-[10px] text-stone-500 dark:text-stone-400">Automatically switch to the next Dhikr at 33</div>
+          </div>
+          <input id="auto-advance-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+        </label>
+      </div>
 
+      <!-- TAB 3: SUMMARY & LOG VIEW -->
+      <div id="view-stats" class="hidden space-y-3">
+        <!-- Total Summary Card -->
+        <section class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white rounded-2xl p-4 shadow-md islamic-pattern border border-emerald-700/50">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Lifetime Sawab Summary</span>
+              <h2 class="text-lg font-extrabold text-white mt-0.5">Total Dhikr Recited</h2>
+            </div>
+            <div id="total-count" class="text-4xl font-extrabold tabular-nums text-amber-300">0</div>
+          </div>
 
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-center">
+            <div class="bg-black/20 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-200">SubhanAllah</div>
+              <div id="stat-subhanallah" class="text-base font-extrabold tabular-nums text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-black/20 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-200">Alhamdulillah</div>
+              <div id="stat-alhamdulillah" class="text-base font-extrabold tabular-nums text-white mt-0.5">0</div>
+            </div>
+            <div class="bg-black/20 rounded-xl p-2">
+              <div class="text-[10px] text-emerald-200">Allahu Akbar</div>
+              <div id="stat-allahuakbar" class="text-base font-extrabold tabular-nums text-white mt-0.5">0</div>
+            </div>
+          </div>
+        </section>
 
+        <!-- Recent Activity Log -->
+        <section class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Recent Recitation Log</h3>
+            <span class="text-[10px] text-stone-400">Last 15 entries</span>
+          </div>
+          <ul id="session-log-list" class="space-y-1.5 max-h-56 overflow-y-auto text-xs">
+            <li class="text-stone-400 italic py-4 text-center">No counts recorded yet. Start speaking or tapping!</li>
+          </ul>
+        </section>
 
-navigator.serviceWorker.register('./sw.js') 
+        <!-- Reset All Button -->
+        <button id="reset-all-btn" type="button" class="w-full py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+          </svg>
+          <span>Reset All Counters &amp; Log</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- Bottom App Navigation Bar + Creator Credit -->
+    <nav class="bg-white dark:bg-stone-900 border-t border-stone-200/90 dark:border-stone-800 px-3 pt-1.5 pb-2 shrink-0 z-10">
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-nav="counters" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50 font-bold transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+          <span class="text-[10px]">Counters</span>
+        </button>
+
+        <button type="button" data-nav="tasbih" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 font-semibold transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+          <span class="text-[10px]">Tasbih Ring</span>
+        </button>
+
+        <button type="button" data-nav="stats" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 font-semibold transition cursor-pointer">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span class="text-[10px]">Stats &amp; Log</span>
+        </button>
+      </div>
+      <div class="text-center pt-1.5 mt-1 border-t border-stone-100 dark:border-stone-800/70">
+        <p class="text-[10px] font-medium text-stone-400 dark:text-stone-500 tracking-wide">
+          Designed &amp; Built by <span class="font-semibold text-emerald-700 dark:text-emerald-400">Sahil Manzoor Ganie</span>
+        </p>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    (() => {
+      const STORAGE_KEY = 'sawab_counting_state_v2';
+      const PHRASE_ORDER = ['subhanallah', 'alhamdulillah', 'allahuakbar'];
+
+      const PHRASE_META = {
+        subhanallah: {
+          label: 'SubhanAllah',
+          arabic: 'سُبْحَانَ اللّٰهِ',
+          meaning: 'Glory be to Allah',
+          colorHex: '#059669',
+          ringClass: 'ring-4 ring-emerald-500/40 border-emerald-500',
+          badgeBg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+        },
+        alhamdulillah: {
+          label: 'Alhamdulillah',
+          arabic: 'الْحَمْدُ لِلّٰهِ',
+          meaning: 'Praise be to Allah',
+          colorHex: '#0d9488',
+          ringClass: 'ring-4 ring-teal-500/40 border-teal-500',
+          badgeBg: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300'
+        },
+        allahuakbar: {
+          label: 'Allahu Akbar',
+          arabic: 'اللّٰهُ أَكْبَرُ',
+          meaning: 'Allah is the Greatest',
+          colorHex: '#d97706',
+          ringClass: 'ring-4 ring-amber-500/40 border-amber-500',
+          badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+        }
+      };
+
+      let state = {
+        counts: { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0 },
+        soundEnabled: true,
+        darkMode: false,
+        activeTab: 'counters',
+        activeTasbihPhrase: 'subhanallah',
+        autoAdvance: true,
+        logs: []
+      };
+
+      // Load saved state
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (saved && saved.counts) {
+          state = {
+            ...state,
+            ...saved,
+            counts: { ...state.counts, ...saved.counts }
+          };
+        }
+      } catch (e) {}
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // DOM References
+      const els = {
+        headerTotal: document.getElementById('header-total-count'),
+        totalCount: document.getElementById('total-count'),
+        micBtn: document.getElementById('mic-toggle-btn'),
+        micBtnText: document.getElementById('mic-btn-text'),
+        micPulse: document.getElementById('mic-pulse-ring'),
+        statusDot: document.getElementById('status-dot'),
+        statusLabel: document.getElementById('status-label'),
+        statusSubtext: document.getElementById('status-subtext'),
+        liveTranscript: document.getElementById('live-transcript'),
+        voiceTargetSelect: document.getElementById('voice-target-select'),
+        browserWarning: document.getElementById('browser-warning'),
+        warningTitle: document.getElementById('browser-warning-title'),
+        warningDesc: document.getElementById('browser-warning-desc'),
+        logList: document.getElementById('session-log-list'),
+        toggleSound: document.getElementById('toggle-sound'),
+        soundOnIcon: document.getElementById('sound-on-icon'),
+        soundOffIcon: document.getElementById('sound-off-icon'),
+        toggleTheme: document.getElementById('toggle-theme'),
+        sunIcon: document.getElementById('sun-icon'),
+        moonIcon: document.getElementById('moon-icon'),
+        confirmModal: document.getElementById('confirm-modal'),
+        modalTitle: document.getElementById('modal-title'),
+        modalMessage: document.getElementById('modal-message'),
+        modalCancel: document.getElementById('modal-cancel'),
+        modalConfirm: document.getElementById('modal-confirm'),
+        toastContainer: document.getElementById('toast-container'),
+        micBars: [
+          document.getElementById('mic-bar-1'),
+          document.getElementById('mic-bar-2'),
+          document.getElementById('mic-bar-3')
+        ],
+        // Tasbih View Elements
+        tasbihArabic: document.getElementById('tasbih-arabic'),
+        tasbihMeaning: document.getElementById('tasbih-meaning'),
+        tasbihTapCircle: document.getElementById('tasbih-tap-circle'),
+        tasbihRingProgress: document.getElementById('tasbih-ring-progress'),
+        tasbihBeadCount: document.getElementById('tasbih-bead-count'),
+        tasbihPhraseTotal: document.getElementById('tasbih-phrase-total'),
+        tasbihPhraseSets: document.getElementById('tasbih-phrase-sets'),
+        autoAdvanceToggle: document.getElementById('auto-advance-toggle')
+      };
+
+      // Subtle Web Audio Chime
+      let audioCtx = null;
+      function playChime(isSetComplete = false) {
+        if (!state.soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const now = audioCtx.currentTime;
+
+          if (isSetComplete) {
+            osc.frequency.setValueAtTime(587.33, now);
+            osc.frequency.setValueAtTime(880, now + 0.11);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          } else {
+            osc.frequency.setValueAtTime(660, now);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          }
+        } catch (e) {}
+      }
+
+      // Toast helper
+      function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'bg-stone-900/95 dark:bg-stone-800/95 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg border border-white/10 transition-all duration-300';
+        toast.textContent = msg;
+        els.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 2200);
+      }
+
+      // Confirmation modal helper
+      let pendingConfirmAction = null;
+      function openConfirm(title, message, onConfirm) {
+        els.modalTitle.textContent = title;
+        els.modalMessage.textContent = message;
+        pendingConfirmAction = onConfirm;
+        els.confirmModal.classList.remove('hidden');
+        els.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        els.confirmModal.classList.add('hidden');
+        els.confirmModal.classList.remove('flex');
+        pendingConfirmAction = null;
+      }
+
+      els.modalCancel.addEventListener('click', closeConfirm);
+      els.modalConfirm.addEventListener('click', () => {
+        if (pendingConfirmAction) pendingConfirmAction();
+        closeConfirm();
+      });
+
+      // Theme & Sound UI Sync
+      function applyTheme() {
+        if (state.darkMode) {
+          document.documentElement.classList.add('dark');
+          els.sunIcon.classList.remove('hidden');
+          els.moonIcon.classList.add('hidden');
+        } else {
+          document.documentElement.classList.remove('dark');
+          els.sunIcon.classList.add('hidden');
+          els.moonIcon.classList.remove('hidden');
+        }
+      }
+
+      function applySoundUI() {
+        if (state.soundEnabled) {
+          els.soundOnIcon.classList.remove('hidden');
+          els.soundOffIcon.classList.add('hidden');
+        } else {
+          els.soundOnIcon.classList.add('hidden');
+          els.soundOffIcon.classList.remove('hidden');
+        }
+      }
+
+      els.toggleTheme.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+
+      els.toggleSound.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        applySoundUI();
+        saveState();
+        showToast(state.soundEnabled ? 'Chime Enabled' : 'Chime Muted');
+      });
+
+      // Tab Navigation
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        ['counters', 'tasbih', 'stats'].forEach((name) => {
+          const view = document.getElementById(`view-${name}`);
+          if (view) view.classList.toggle('hidden', name !== tabName);
+        });
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isTarget = btn.dataset.nav === tabName;
+          if (isTarget) {
+            btn.className = 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-700 dark:text-emerald-400 bg-emerald-50/80 dark:bg-emerald-950/50 font-bold transition cursor-pointer';
+          } else {
+            btn.className = 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 font-semibold transition cursor-pointer';
+          }
+        });
+        saveState();
+      }
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+      });
+
+      // Update UI Counters & Tasbih Ring
+      function renderUI() {
+        let total = 0;
+        PHRASE_ORDER.forEach((key) => {
+          const c = state.counts[key] || 0;
+          total += c;
+          const sets = Math.floor(c / 33);
+          const rem = c % 33;
+          const pct = (rem / 33) * 100;
+
+          const countEl = document.getElementById(`count-${key}`);
+          const cyclesEl = document.getElementById(`cycles-${key}`);
+          const modEl = document.getElementById(`mod-${key}`);
+          const barEl = document.getElementById(`bar-${key}`);
+          const statEl = document.getElementById(`stat-${key}`);
+
+          if (countEl) countEl.textContent = c;
+          if (cyclesEl) cyclesEl.textContent = sets;
+          if (modEl) modEl.textContent = rem;
+          if (barEl) barEl.style.width = `${pct}%`;
+          if (statEl) statEl.textContent = c;
+        });
+
+        els.headerTotal.textContent = total;
+        els.totalCount.textContent = total;
+
+        // Render Tasbih Ring View
+        const activeKey = state.activeTasbihPhrase;
+        const meta = PHRASE_META[activeKey];
+        const activeCount = state.counts[activeKey] || 0;
+        const activeSets = Math.floor(activeCount / 33);
+        const beadVal = activeCount > 0 && activeCount % 33 === 0 ? 33 : activeCount % 33;
+
+        els.tasbihArabic.textContent = meta.arabic;
+        els.tasbihMeaning.textContent = meta.meaning;
+        els.tasbihBeadCount.textContent = beadVal;
+        els.tasbihPhraseTotal.textContent = activeCount;
+        els.tasbihPhraseSets.textContent = activeSets;
+        els.tasbihRingProgress.setAttribute('stroke', meta.colorHex);
+
+        const circumference = 326.72;
+        const offset = circumference - (beadVal / 33) * circumference;
+        els.tasbihRingProgress.style.strokeDashoffset = offset;
+
+        document.querySelectorAll('.tasbih-pill').forEach((pill) => {
+          const isSelected = pill.dataset.tasbihSelect === activeKey;
+          if (isSelected) {
+            pill.className = 'tasbih-pill py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer bg-emerald-600 text-white shadow-sm';
+          } else {
+            pill.className = 'tasbih-pill py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer text-stone-600 dark:text-stone-300';
+          }
+        });
+
+        // Render Logs
+        if (!state.logs || state.logs.length === 0) {
+          els.logList.innerHTML = '<li class="text-stone-400 italic py-4 text-center">No counts recorded yet. Start speaking or tapping!</li>';
+        } else {
+          els.logList.innerHTML = state.logs.slice(0, 15).map((item) => {
+            const m = PHRASE_META[item.phrase] || PHRASE_META.subhanallah;
+            return `
+              <li class="flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950/70 border border-stone-100 dark:border-stone-800/80">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${m.badgeBg}">${m.label}</span>
+                  <span class="text-[10px] text-stone-400">${item.source}</span>
+                </div>
+                <span class="text-[10px] font-mono text-stone-500 dark:text-stone-400">${item.time}</span>
+              </li>
+            `;
+          }).join('');
+        }
+      }
+
+      // Highlight & Increment Phrase
+      function highlightCard(phrase) {
+        const card = document.getElementById(`card-${phrase}`);
+        if (!card) return;
+        const meta = PHRASE_META[phrase];
+        card.classList.add(...meta.ringClass.split(' '), 'animate-cardPop');
+        setTimeout(() => {
+          card.classList.remove(...meta.ringClass.split(' '), 'animate-cardPop');
+        }, 450);
+      }
+
+      function incrementPhrase(phrase, source = 'Tap') {
+        if (!PHRASE_META[phrase]) return;
+        state.counts[phrase] = (state.counts[phrase] || 0) + 1;
+        const newCount = state.counts[phrase];
+        const isSetDone = newCount % 33 === 0;
+
+        if (navigator.vibrate) {
+          navigator.vibrate(isSetDone ? [40, 50, 40] : 18);
+        }
+        playChime(isSetDone);
+
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        state.logs.unshift({ phrase, source, time: nowStr });
+        if (state.logs.length > 30) state.logs.pop();
+
+        if (isSetDone) {
+          showToast(`MashaAllah! 33 ${PHRASE_META[phrase].label} completed`);
+          if (state.autoAdvance && state.activeTasbihPhrase === phrase) {
+            const nextIdx = (PHRASE_ORDER.indexOf(phrase) + 1) % PHRASE_ORDER.length;
+            state.activeTasbihPhrase = PHRASE_ORDER[nextIdx];
+          }
+        }
+
+        highlightCard(phrase);
+        renderUI();
+        saveState();
+      }
+
+      // Button Event Delegation
+      document.addEventListener('click', (e) => {
+        const incBtn = e.target.closest('[data-action="increment"]');
+        if (incBtn) {
+          incrementPhrase(incBtn.dataset.phrase, 'Manual');
+          return;
+        }
+
+        const resetSingleBtn = e.target.closest('[data-action="reset-single"]');
+        if (resetSingleBtn) {
+          const phrase = resetSingleBtn.dataset.phrase;
+          openConfirm(
+            `Reset ${PHRASE_META[phrase].label}?`,
+            `Set your ${PHRASE_META[phrase].label} count back to 0?`,
+            () => {
+              state.counts[phrase] = 0;
+              renderUI();
+              saveState();
+              showToast(`${PHRASE_META[phrase].label} reset`);
+            }
+          );
+          return;
+        }
+
+        const tasbihPill = e.target.closest('[data-tasbih-select]');
+        if (tasbihPill) {
+          state.activeTasbihPhrase = tasbihPill.dataset.tasbihSelect;
+          renderUI();
+          saveState();
+        }
+      });
+
+      els.tasbihTapCircle.addEventListener('click', () => {
+        incrementPhrase(state.activeTasbihPhrase, 'Tasbih');
+      });
+
+      els.autoAdvanceToggle.checked = state.autoAdvance;
+      els.autoAdvanceToggle.addEventListener('change', (e) => {
+        state.autoAdvance = e.target.checked;
+        saveState();
+      });
+
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        openConfirm(
+          'Reset All Counters?',
+          'This will clear SubhanAllah, Alhamdulillah, Allahu Akbar, and your recitation log.',
+          () => {
+            state.counts = { subhanallah: 0, alhamdulillah: 0, allahuakbar: 0 };
+            state.logs = [];
+            renderUI();
+            saveState();
+            showToast('All counters cleared');
+          }
+        );
+      });
+
+      // ==========================================
+      // VOICE RECOGNITION + ACOUSTIC FALLBACK
+      // ==========================================
+      let isListening = false;
+      let recognition = null;
+      let micStream = null;
+      let analyser = null;
+      let meterAnimId = null;
+      let lastSpeechIndex = 0;
+      let lastAcousticTrigger = 0;
+      let wasSpeaking = false;
+
+      function getTargetPhraseForAuto() {
+        const mode = els.voiceTargetSelect.value;
+        if (mode !== 'auto') return mode;
+        for (const p of PHRASE_ORDER) {
+          if ((state.counts[p] || 0) < 33) return p;
+        }
+        return 'subhanallah';
+      }
+
+      function matchDhikrFromText(text) {
+        const clean = text.toLowerCase().replace(/[^a-z\s]/g, '');
+        const matches = [];
+
+        const subhanRegex = /\b(subhan\s*allah|subhanallah|subhana\s*allah|subhan)\b/g;
+        const alhamdRegex = /\b(alhamdu\s*lillah|alhamdulillah|alhamdullilah|alhamdu)\b/g;
+        const akbarRegex = /\b(allahu\s*akbar|allahuakbar|allah\s*hu\s*akbar|akbar)\b/g;
+
+        let m;
+        while ((m = subhanRegex.exec(clean)) !== null) matches.push({ idx: m.index, phrase: 'subhanallah' });
+        while ((m = alhamdRegex.exec(clean)) !== null) matches.push({ idx: m.index, phrase: 'alhamdulillah' });
+        while ((m = akbarRegex.exec(clean)) !== null) matches.push({ idx: m.index, phrase: 'allahuakbar' });
+
+        matches.sort((a, b) => a.idx - b.idx);
+        return matches.map((item) => item.phrase);
+      }
+
+      async function startMicMeterAndFallback() {
+        try {
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          els.browserWarning.classList.add('hidden');
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const src = ctx.createMediaStreamSource(micStream);
+          analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          src.connect(analyser);
+
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          const updateMeter = () => {
+            if (!isListening || !analyser) return;
+            analyser.getByteFrequencyData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) sum += data[i];
+            const avg = sum / data.length;
+
+            const h1 = Math.min(14, Math.max(4, avg * 0.35));
+            const h2 = Math.min(16, Math.max(6, avg * 0.5));
+            const h3 = Math.min(14, Math.max(4, avg * 0.3));
+            els.micBars[0].style.height = `${h1}px`;
+            els.micBars[1].style.height = `${h2}px`;
+            els.micBars[2].style.height = `${h3}px`;
+
+            // Acoustic fallback when SpeechRecognition is unavailable
+            if (!recognition) {
+              const now = Date.now();
+              if (avg > 28 && !wasSpeaking && now - lastAcousticTrigger > 950) {
+                wasSpeaking = true;
+                lastAcousticTrigger = now;
+                const target = getTargetPhraseForAuto();
+                els.liveTranscript.textContent = `Voice pulse -> ${PHRASE_META[target].label}`;
+                incrementPhrase(target, 'Voice');
+              } else if (avg < 16) {
+                wasSpeaking = false;
+              }
+            }
+
+            meterAnimId = requestAnimationFrame(updateMeter);
+          };
+          updateMeter();
+        } catch (err) {
+          els.browserWarning.classList.remove('hidden');
+          els.warningTitle.textContent = 'Mic Access Blocked:';
+          els.warningDesc.textContent = 'Enable Microphone permission in Chrome site settings.';
+        }
+      }
+
+      function stopListening() {
+        isListening = false;
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        if (meterAnimId) cancelAnimationFrame(meterAnimId);
+        if (micStream) {
+          micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+        }
+        els.micBars.forEach((b) => (b.style.height = '6px'));
+        els.micBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+        els.micBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        els.micBtnText.textContent = 'Start Voice';
+        els.micPulse.classList.add('hidden');
+        els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        els.statusLabel.textContent = 'Paused — Tap Start Voice';
+      }
+
+      function startListening() {
+        isListening = true;
+        els.micBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+        els.micBtn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+        els.micBtnText.textContent = 'Stop Voice';
+        els.micPulse.classList.remove('hidden');
+        els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0';
+        els.statusLabel.textContent = 'Listening for Dhikr...';
+        els.liveTranscript.textContent = 'Speak clearly now...';
+
+        startMicMeterAndFallback();
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRecognition) {
+          recognition = new SpeechRecognition();
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.lang = 'en-US';
+          lastSpeechIndex = 0;
+
+          recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              const transcript = res[0].transcript;
+              if (res.isFinal) {
+                els.liveTranscript.textContent = transcript.trim();
+                const detected = matchDhikrFromText(transcript);
+                detected.forEach((phrase) => incrementPhrase(phrase, 'Voice'));
+              } else {
+                interim += transcript;
+                els.liveTranscript.textContent = interim.trim();
+              }
+            }
+          };
+
+          recognition.onerror = (e) => {
+            if (e.error === 'not-allowed') {
+              els.browserWarning.classList.remove('hidden');
+              stopListening();
+            }
+          };
+
+          recognition.onend = () => {
+            if (isListening) {
+              try { recognition.start(); } catch (e) {}
+            }
+          };
+
+          try { recognition.start(); } catch (e) {}
+        }
+      }
+
+      els.micBtn.addEventListener('click', () => {
+        if (isListening) stopListening();
+        else startListening();
+      });
+
+      // Initialize App UI
+      applyTheme();
+      applySoundUI();
+      switchTab(state.activeTab || 'counters');
+      renderUI();
+    })();
+  </script>
+
+  <!-- Offline Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
