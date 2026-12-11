@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sawab-counting-v3';
+const CACHE_NAME = 'sawab-counting-v4';
 const ASSETS = [
   './',
   './index.html',
