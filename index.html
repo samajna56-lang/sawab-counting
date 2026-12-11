@@ -99,6 +99,24 @@
   <!-- Toast Notification Banner -->
   <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
 
+  <!-- Live Adhan / Prayer Time Alert Banner -->
+  <div id="adhan-alert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white border-2 border-amber-400/50 rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center islamic-pattern">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center animate-pulse">
+        <svg class="w-8 h-8 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+        </svg>
+      </div>
+      <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">It is Time for Prayer</span>
+      <h3 id="adhan-alert-title" class="text-2xl font-extrabold text-white mt-1">Maghrib Adhan</h3>
+      <p id="adhan-alert-arabic" class="font-arabic text-2xl text-amber-200 mt-1" dir="rtl" lang="ar">حَيَّ عَلَى الصَّلَاةِ</p>
+      <p id="adhan-alert-time" class="text-xs text-emerald-100/90 mt-2 mb-5">Come to prayer, come to success.</p>
+      <button id="adhan-alert-dismiss" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-extrabold text-xs shadow-md transition cursor-pointer">
+        Stop Chime &amp; Dismiss
+      </button>
+    </div>
+  </div>
+
   <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl max-w-xs w-full p-6 shadow-2xl transform transition-all">
@@ -291,7 +309,7 @@
       </div>
 
       <!-- ========================================================= -->
-      <!-- TAB 2: NIMAZ (DAILY HADEES + NAMAZ TIMING + QIBLA)        -->
+      <!-- TAB 2: NIMAZ (DAILY HADEES + ADHAN ALERT + TIMING + QIBLA)-->
       <!-- ========================================================= -->
       <div id="view-nimaz" class="hidden space-y-3 pb-2">
 
@@ -321,7 +339,41 @@
           </div>
         </section>
 
-        <!-- 2. Qibla Direction Finder Card -->
+        <!-- 2. In-App Adhan / Prayer Reminder Chime Card -->
+        <section class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border border-stone-200/80 dark:border-stone-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-xs font-extrabold text-stone-900 dark:text-white">Adhan &amp; Prayer Chime</h3>
+                <p class="text-[10px] text-stone-500 dark:text-stone-400">Alerts automatically at each prayer time</p>
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="adhan-reminder-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" />
+              <span id="adhan-toggle-label" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">On</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-stone-100 dark:border-stone-800">
+            <select id="adhan-tone-select" aria-label="Adhan Tone" class="col-span-2 text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-xl px-2.5 py-1.5 text-stone-700 dark:text-stone-200 cursor-pointer">
+              <option value="adhan">Melodic Adhan Call (Takbir &amp; Hayya)</option>
+              <option value="chime">Gentle Mosque Bell Chime</option>
+            </select>
+
+            <button id="test-adhan-btn" type="button" class="py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-[11px] transition cursor-pointer flex items-center justify-center gap-1">
+              <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>Test Alert</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 3. Qibla Direction Finder Card -->
         <section class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border border-stone-200/80 dark:border-stone-800">
           <div class="flex items-center justify-between gap-3">
             <div class="flex-1 min-w-0">
@@ -345,16 +397,13 @@
 
             <!-- Interactive Compass Dial -->
             <div class="relative w-24 h-24 rounded-full bg-stone-100 dark:bg-stone-950 border-4 border-emerald-700/30 dark:border-emerald-500/30 flex items-center justify-center shrink-0 shadow-inner">
-              <!-- Cardinal N S E W -->
               <span class="absolute top-1 text-[9px] font-extrabold text-rose-600">N</span>
               <span class="absolute bottom-1 text-[8px] font-bold text-stone-400">S</span>
               <span class="absolute right-1.5 text-[8px] font-bold text-stone-400">E</span>
               <span class="absolute left-1.5 text-[8px] font-bold text-stone-400">W</span>
 
-              <!-- Rotating Needle Container -->
               <div id="qibla-needle" class="w-full h-full flex items-center justify-center transition-transform duration-150 ease-out" style="transform: rotate(255deg);">
                 <div class="relative w-1.5 h-16 flex flex-col items-center justify-between">
-                  <!-- Gold Kaaba Pointer Tip -->
                   <div class="w-3.5 h-3.5 -mt-1 rounded-sm bg-amber-500 border border-amber-200 shadow flex items-center justify-center">
                     <div class="w-1.5 h-1.5 bg-stone-900 rounded-[1px]"></div>
                   </div>
@@ -366,7 +415,7 @@
           </div>
         </section>
 
-        <!-- 3. Namaz Time Table Card -->
+        <!-- 4. Namaz Time Table Card -->
         <section class="bg-white dark:bg-stone-900 rounded-2xl p-3.5 shadow-sm border border-stone-200/80 dark:border-stone-800 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 dark:border-stone-800 pb-2">
             <div>
@@ -403,12 +452,28 @@
             <!-- Populated by JS -->
           </div>
 
-          <div class="pt-1.5 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400">
-            <span>Asr School:</span>
-            <select id="asr-method-select" class="text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-2 py-1 text-stone-700 dark:text-stone-200 cursor-pointer">
-              <option value="hanafi">Hanafi (Standard South Asia)</option>
-              <option value="shafi">Shafi'i / Maliki / Hanbali</option>
-            </select>
+          <div class="pt-1.5 border-t border-stone-100 dark:border-stone-800 grid grid-cols-2 gap-2 text-[11px] text-stone-500 dark:text-stone-400">
+            <div>
+              <label for="asr-method-select" class="block text-[10px] mb-0.5">Asr School:</label>
+              <select id="asr-method-select" class="w-full text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-2 py-1 text-stone-700 dark:text-stone-200 cursor-pointer">
+                <option value="hanafi">Hanafi</option>
+                <option value="shafi">Shafi'i / Standard</option>
+              </select>
+            </div>
+            <div>
+              <label for="namaz-offset-select" class="block text-[10px] mb-0.5">Mosque Offset:</label>
+              <select id="namaz-offset-select" class="w-full text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-lg px-2 py-1 text-stone-700 dark:text-stone-200 cursor-pointer">
+                <option value="-5">-5 min</option>
+                <option value="-3">-3 min</option>
+                <option value="-2">-2 min</option>
+                <option value="-1">-1 min</option>
+                <option value="0">0 min (Exact)</option>
+                <option value="1">+1 min</option>
+                <option value="2">+2 min</option>
+                <option value="3">+3 min</option>
+                <option value="5">+5 min</option>
+              </select>
+            </div>
           </div>
         </section>
       </div>
@@ -432,7 +497,7 @@
           </button>
         </div>
 
-        <!-- Book Page Container (Swipe or Tap Page Buttons) -->
+        <!-- Book Page Container -->
         <div id="quran-book-page" class="flex-1 bg-[#fdfbf7] dark:bg-stone-900 rounded-2xl border-2 border-amber-700/25 dark:border-amber-500/20 book-page-shadow p-4 flex flex-col justify-between overflow-hidden relative">
 
           <!-- Decorative Book Page Header -->
@@ -524,7 +589,7 @@
   <!-- Application Logic -->
   <script>
     (() => {
-      const STORAGE_KEY = 'sawab_counting_state_v4';
+      const STORAGE_KEY = 'sawab_counting_state_v5';
       const PHRASE_ORDER = ['subhanallah', 'alhamdulillah', 'allahuakbar'];
 
       const PHRASE_META = {
@@ -548,7 +613,6 @@
         }
       };
 
-      // Daily Auto-Changing Authentic Hadees Collection
       const DAILY_HADEES_LIST = [
         {
           arabic: 'كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
@@ -602,7 +666,6 @@
         }
       ];
 
-      // All 114 Surah Names & Verse Counts
       const ALL_SURAHS = [
         [1,"Al-Fatihah","الفاتحة",7],[2,"Al-Baqarah","البقرة",286],[3,"Ali 'Imran","آل عمران",200],[4,"An-Nisa","النساء",176],
         [5,"Al-Ma'idah","المائدة",120],[6,"Al-An'am","الأنعام",165],[7,"Al-A'raf","الأعراف",206],[8,"Al-Anfal","الأنفال",75],
@@ -656,6 +719,9 @@
         autoAdvance: true,
         city: 'srinagar',
         asrMethod: 'hanafi',
+        namazOffsetMins: 0,
+        adhanReminderEnabled: true,
+        adhanTone: 'adhan',
         gpsCoords: null,
         surahNum: 1,
         quranPage: 0
@@ -711,11 +777,19 @@
         tasbihRingProgress: document.getElementById('tasbih-ring-progress'),
         tasbihBeadCount: document.getElementById('tasbih-bead-count'),
         autoAdvanceToggle: document.getElementById('auto-advance-toggle'),
-        // Nimaz + Hadees + Qibla
+        // Nimaz + Adhan + Hadees + Qibla
         hadeesDateBadge: document.getElementById('hadees-date-badge'),
         hadeesArabic: document.getElementById('hadees-arabic'),
         hadeesEnglish: document.getElementById('hadees-english'),
         hadeesSource: document.getElementById('hadees-source'),
+        adhanReminderToggle: document.getElementById('adhan-reminder-toggle'),
+        adhanToggleLabel: document.getElementById('adhan-toggle-label'),
+        adhanToneSelect: document.getElementById('adhan-tone-select'),
+        testAdhanBtn: document.getElementById('test-adhan-btn'),
+        adhanAlertModal: document.getElementById('adhan-alert-modal'),
+        adhanAlertTitle: document.getElementById('adhan-alert-title'),
+        adhanAlertTime: document.getElementById('adhan-alert-time'),
+        adhanAlertDismiss: document.getElementById('adhan-alert-dismiss'),
         qiblaDegreeBadge: document.getElementById('qibla-degree-badge'),
         qiblaStatusText: document.getElementById('qibla-status-text'),
         qiblaCalibrateBtn: document.getElementById('qibla-calibrate-btn'),
@@ -725,6 +799,7 @@
         namazGpsBtn: document.getElementById('namaz-gps-btn'),
         namazRowsContainer: document.getElementById('namaz-rows-container'),
         asrMethodSelect: document.getElementById('asr-method-select'),
+        namazOffsetSelect: document.getElementById('namaz-offset-select'),
         // Quran
         quranSurahSelect: document.getElementById('quran-surah-select'),
         quranStopAudioBtn: document.getElementById('quran-stop-audio-btn'),
@@ -737,6 +812,118 @@
         quranNextPage: document.getElementById('quran-next-page'),
         quranAudioStatus: document.getElementById('quran-audio-status')
       };
+
+      // ==========================================
+      // IN-APP ADHAN & PRAYER CHIME SYNTHESIZER
+      // ==========================================
+      let adhanCtx = null;
+      let activeAdhanNodes = [];
+      let lastTriggeredPrayerStamp = '';
+
+      function stopAdhanSound() {
+        activeAdhanNodes.forEach((node) => {
+          try { node.stop(); } catch (e) {}
+          try { node.disconnect(); } catch (e) {}
+        });
+        activeAdhanNodes = [];
+      }
+
+      function playAdhanMelody(toneType = 'adhan') {
+        stopAdhanSound();
+        try {
+          if (!adhanCtx) adhanCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (adhanCtx.state === 'suspended') adhanCtx.resume();
+
+          const now = adhanCtx.currentTime;
+          // Hijaz Maqam melodic phrase for Adhan vs soft mosque bell chime
+          const notes = toneType === 'adhan'
+            ? [
+                { freq: 293.66, start: 0.0, dur: 0.55 }, // D4 (Al-la-hu)
+                { freq: 311.13, start: 0.6, dur: 0.45 }, // Eb4
+                { freq: 369.99, start: 1.1, dur: 0.85 }, // F#4 (Ak-bar)
+                { freq: 392.00, start: 2.05, dur: 0.50 }, // G4
+                { freq: 369.99, start: 2.6, dur: 0.45 }, // F#4
+                { freq: 311.13, start: 3.1, dur: 0.50 }, // Eb4
+                { freq: 293.66, start: 3.65, dur: 1.15 } // D4
+              ]
+            : [
+                { freq: 523.25, start: 0.0, dur: 0.7 },
+                { freq: 659.25, start: 0.45, dur: 0.7 },
+                { freq: 783.99, start: 0.9, dur: 1.1 }
+              ];
+
+          notes.forEach((n) => {
+            const osc = adhanCtx.createOscillator();
+            const gain = adhanCtx.createGain();
+            osc.type = toneType === 'adhan' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+            gain.gain.setValueAtTime(0.0001, now + n.start);
+            gain.gain.linearRampToValueAtTime(0.14, now + n.start + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+            osc.connect(gain);
+            gain.connect(adhanCtx.destination);
+            osc.start(now + n.start);
+            osc.stop(now + n.start + n.dur + 0.05);
+            activeAdhanNodes.push(osc);
+          });
+        } catch (e) {}
+      }
+
+      function triggerPrayerAlert(prayerName, formattedTime) {
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
+        playAdhanMelody(state.adhanTone);
+
+        els.adhanAlertTitle.textContent = `${prayerName} Prayer Time`;
+        els.adhanAlertTime.textContent = `${prayerName} (${formattedTime}) has begun. Hayya 'alas-Salah.`;
+        els.adhanAlertModal.classList.remove('hidden');
+        els.adhanAlertModal.classList.add('flex');
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(`${prayerName} Prayer Time`, {
+              body: `It is time for ${prayerName} (${formattedTime}).`,
+              icon: './icon-512.png'
+            });
+          } catch (e) {}
+        }
+      }
+
+      els.adhanAlertDismiss.addEventListener('click', () => {
+        stopAdhanSound();
+        els.adhanAlertModal.classList.add('hidden');
+        els.adhanAlertModal.classList.remove('flex');
+      });
+
+      function syncAdhanUI() {
+        els.adhanReminderToggle.checked = state.adhanReminderEnabled;
+        els.adhanToggleLabel.textContent = state.adhanReminderEnabled ? 'On' : 'Off';
+        els.adhanToneSelect.value = state.adhanTone;
+      }
+
+      els.adhanReminderToggle.addEventListener('change', async (e) => {
+        state.adhanReminderEnabled = e.target.checked;
+        syncAdhanUI();
+        saveState();
+        if (state.adhanReminderEnabled) {
+          if ('Notification' in window && Notification.permission === 'default') {
+            try { await Notification.requestPermission(); } catch (err) {}
+          }
+          showToast('Adhan & Prayer Reminder Chime Enabled');
+        } else {
+          showToast('Prayer Reminder Chime Muted');
+        }
+      });
+
+      els.adhanToneSelect.addEventListener('change', (e) => {
+        state.adhanTone = e.target.value;
+        saveState();
+      });
+
+      els.testAdhanBtn.addEventListener('click', () => {
+        triggerPrayerAlert('Prayer Reminder Test', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      });
 
       // ==========================================
       // 1. DAILY AUTO-CHANGING HADEES
@@ -799,7 +986,7 @@
         if (heading !== null && !isNaN(heading)) {
           const needleRotation = (currentQiblaBearing - heading + 360) % 360;
           els.qiblaNeedle.style.transform = `rotate(${needleRotation}deg)`;
-          els.qiblaStatusText.textContent = `Live compass active — rotate phone until gold Kaaba icon points straight up.`;
+          els.qiblaStatusText.textContent = 'Live compass active — rotate phone until gold Kaaba icon points straight up.';
         }
       }
 
@@ -826,9 +1013,9 @@
       els.qiblaCalibrateBtn.addEventListener('click', enableLiveCompass);
 
       // ==========================================
-      // 3. OFFLINE NAMAZ TIME CALCULATOR
+      // 3. OFFLINE NAMAZ TIME CALCULATOR & ADHAN CHECKER
       // ==========================================
-      function computePrayerTimes(date, lat, lng, tz, asrFactor = 2) {
+      function computePrayerTimes(date, lat, lng, tz, asrFactor = 2, offsetMins = 0) {
         const rad = Math.PI / 180;
         const deg = 180 / Math.PI;
 
@@ -863,13 +1050,14 @@
           return isAfterNoon ? transit + H : transit - H;
         }
 
-        const fajr = sunAngleTime(-18, false);
-        const sunrise = sunAngleTime(-0.833, false);
-        const dhuhr = transit + 2 / 60;
+        const offH = offsetMins / 60;
+        const fajr = sunAngleTime(-18, false) + offH;
+        const sunrise = sunAngleTime(-0.833, false) + offH;
+        const dhuhr = transit + 2 / 60 + offH;
         const asrAlt = Math.atan(1 / (asrFactor + Math.tan(Math.abs(lat - decl) * rad))) * deg;
-        const asr = sunAngleTime(asrAlt, true);
-        const maghrib = sunAngleTime(-0.833, true) + 2 / 60;
-        const isha = sunAngleTime(-18, true);
+        const asr = sunAngleTime(asrAlt, true) + offH;
+        const maghrib = sunAngleTime(-0.833, true) + 2 / 60 + offH;
+        const isha = sunAngleTime(-18, true) + offH;
 
         return { fajr, sunrise, dhuhr, asr, maghrib, isha };
       }
@@ -884,10 +1072,8 @@
         return `${hours12}:${mins.toString().padStart(2, '0')} ${ampm}`;
       }
 
-      function renderNamazTable() {
-        const now = new Date();
+      function getCurrentPrayerSchedule(now = new Date()) {
         let lat, lng, tz;
-
         if (state.city === 'gps' && state.gpsCoords) {
           lat = state.gpsCoords.lat;
           lng = state.gpsCoords.lng;
@@ -898,13 +1084,11 @@
           lng = preset.lng;
           tz = preset.tz;
         }
-
         updateQiblaStatic(lat, lng);
-
         const asrFactor = state.asrMethod === 'hanafi' ? 2 : 1;
-        const times = computePrayerTimes(now, lat, lng, tz, asrFactor);
+        const times = computePrayerTimes(now, lat, lng, tz, asrFactor, Number(state.namazOffsetMins || 0));
 
-        const prayers = [
+        return [
           { key: 'fajr', name: 'Fajr', arabic: 'الفجر', time: times.fajr, isPrayer: true },
           { key: 'sunrise', name: 'Sunrise', arabic: 'الشروق', time: times.sunrise, isPrayer: false },
           { key: 'dhuhr', name: 'Dhuhr', arabic: 'الظهر', time: times.dhuhr, isPrayer: true },
@@ -912,6 +1096,31 @@
           { key: 'maghrib', name: 'Maghrib', arabic: 'المغرب', time: times.maghrib, isPrayer: true },
           { key: 'isha', name: 'Isha', arabic: 'العشاء', time: times.isha, isPrayer: true }
         ];
+      }
+
+      function checkAdhanTrigger() {
+        if (!state.adhanReminderEnabled) return;
+        const now = new Date();
+        const prayers = getCurrentPrayerSchedule(now);
+        const nowTotalMins = now.getHours() * 60 + now.getMinutes();
+        const dateKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+
+        for (const p of prayers) {
+          if (!p.isPrayer) continue;
+          const pTotalMins = Math.round((((p.time % 24) + 24) % 24) * 60);
+          if (nowTotalMins === pTotalMins) {
+            const stamp = `${dateKey}-${p.key}`;
+            if (lastTriggeredPrayerStamp !== stamp) {
+              lastTriggeredPrayerStamp = stamp;
+              triggerPrayerAlert(p.name, formatDecimalTime(p.time));
+            }
+          }
+        }
+      }
+
+      function renderNamazTable() {
+        const now = new Date();
+        const prayers = getCurrentPrayerSchedule(now);
 
         const nowDec = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
         let nextPrayer = prayers.find((p) => p.isPrayer && p.time > nowDec);
@@ -972,6 +1181,14 @@
         renderNamazTable();
       });
 
+      els.namazOffsetSelect.value = String(state.namazOffsetMins || 0);
+      els.namazOffsetSelect.addEventListener('change', (e) => {
+        state.namazOffsetMins = Number(e.target.value);
+        saveState();
+        renderNamazTable();
+        showToast(`Mosque offset set to ${state.namazOffsetMins >= 0 ? '+' : ''}${state.namazOffsetMins} min`);
+      });
+
       function requestGpsLocation() {
         if (!navigator.geolocation) {
           showToast('GPS not supported on this browser');
@@ -1008,7 +1225,6 @@
       const quranAudio = new Audio();
       let activePlayingAyahNumber = null;
 
-      // Populate 114 Surahs dropdown
       els.quranSurahSelect.innerHTML = ALL_SURAHS.map(
         ([num, en, ar, count]) => `<option value="${num}">${num}. ${en} (${ar}) • ${count} Ayahs</option>`
       ).join('');
@@ -1045,7 +1261,6 @@
         const ayah = currentSurahAyahs[idxOnSurah];
         activePlayingAyahNumber = ayah.number;
 
-        // Auto-flip book page if Ayah is on next page
         const targetPage = Math.floor(idxOnSurah / AYAHS_PER_PAGE);
         if (targetPage !== state.quranPage) {
           state.quranPage = targetPage;
@@ -1058,7 +1273,6 @@
         els.quranStopAudioBtn.classList.add('flex');
         els.quranAudioStatus.textContent = `Reciting Ayah ${ayah.numberInSurah}...`;
 
-        // Stream Qari Abdul Basit (Murattal 64kbps CDN)
         quranAudio.src = `https://cdn.islamic.network/quran/audio/64/ar.abdulbasitmurattal/${ayah.number}.mp3`;
         quranAudio.play().catch(() => {
           showToast('Connect to internet to stream Qari Abdul Basit audio');
@@ -1066,7 +1280,6 @@
         });
 
         quranAudio.onended = () => {
-          // Automatically continue to the next Ayah
           playAyahByIndex(idxOnSurah + 1);
         };
       }
@@ -1082,11 +1295,9 @@
         els.quranPageSurahTitle.textContent = `${surahMeta[0]}. ${surahMeta[1]}`;
         els.quranPageIndicator.textContent = `Page ${state.quranPage + 1} / ${totalPages}`;
 
-        // Hide separate Bismillah on Surah 1 (already Ayah 1) and Surah 9 (At-Tawbah)
         const showBismillah = state.quranPage === 0 && state.surahNum !== 1 && state.surahNum !== 9;
         els.quranBismillah.classList.toggle('hidden', !showBismillah);
 
-        // Book page flip animation
         if (flipDir) {
           els.quranBookPage.classList.remove('animate-pageTurnNext', 'animate-pageTurnPrev');
           void els.quranBookPage.offsetWidth;
@@ -1174,7 +1385,6 @@
         }
       }
 
-      // Tap any Ayah to hear Qari Abdul Basit read that exact part
       els.quranAyahsContainer.addEventListener('click', (e) => {
         const ayahCard = e.target.closest('[data-ayah-idx]');
         if (ayahCard) {
@@ -1214,7 +1424,6 @@
       els.quranNextPage.addEventListener('click', goNextBookPage);
       els.quranPrevPage.addEventListener('click', goPrevBookPage);
 
-      // Touch Swipe Left / Right to flip Quran Book Pages
       let touchStartX = 0;
       els.quranBookPage.addEventListener('touchstart', (e) => {
         touchStartX = e.changedTouches[0].screenX;
@@ -1334,7 +1543,6 @@
           if (view) view.classList.toggle('hidden', name !== tabName);
         });
 
-        // Show Voice Bar only on Tasbih tab
         els.voiceBarSection.classList.toggle('hidden', tabName !== 'tasbih');
 
         if (tabName === 'nimaz') {
@@ -1580,15 +1788,19 @@
         else startListening();
       });
 
+      // Check prayer times & update countdown every 15 seconds
       setInterval(() => {
+        checkAdhanTrigger();
         if (state.activeTab === 'nimaz') renderNamazTable();
-      }, 60000);
+      }, 15000);
 
       // Initialize App
       applyTheme();
       applySoundUI();
+      syncAdhanUI();
       renderDailyHadees();
       renderNamazTable();
+      checkAdhanTrigger();
       switchTab(state.activeTab || 'tasbih');
       renderUI();
     })();
