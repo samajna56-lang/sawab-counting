@@ -145,7 +145,7 @@
       margin-bottom: 14px;
     }
 
-    /* ==================== TASBIH (RESTORED ORIGINAL STYLE) ==================== */
+    /* TASBIH */
     .voice-bar {
       display: flex;
       align-items: center;
@@ -347,10 +347,14 @@
     .hadees-arabic {
       font-family: 'Amiri', serif;
       font-size: 24px; line-height: 1.75; text-align: center;
-      direction: rtl; margin: 6px 0 12px;
+      direction: rtl; margin: 6px 0 10px;
     }
 
-    .hadees-en { font-size: 14px; line-height: 1.5; color: #f9fafb; margin: 0 0 8px; font-weight: 500; }
+    .hadees-roman-ar {
+      font-size: 13.5px; line-height: 1.5; color: #e2f5ec;
+      text-align: center; font-style: italic;
+      margin: 0 0 10px; font-weight: 500;
+    }
 
     .hadees-ru {
       font-size: 13.5px; line-height: 1.5; color: #fef08a;
@@ -450,7 +454,7 @@
     }
     .dev-credit strong { color: var(--text); font-weight: 700; }
 
-    /* CUSTOM RESET MODAL (REPLACES samajna56-lang.github.io says) */
+    /* CUSTOM RESET MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -557,14 +561,14 @@
 
       <!-- ==================== NIMAZ TAB ==================== -->
       <section id="tab-nimaz" class="tab-panel">
-        <!-- HADEES OF THE DAY (TAP TO READ ALOUD, NO "ROMAN URDU:" PREFIX) -->
+        <!-- HADEES OF THE DAY (ARABIC -> ROMAN URDU ARABIC -> ROMAN URDU TRANSLATION) -->
         <div class="hadees-card" id="hadeesCard" role="button" tabindex="0" title="Tap to listen">
           <div class="hadees-top">
             <span class="hadees-badge">★ HADEES OF THE DAY</span>
             <span class="hadees-date" id="hadeesDate"></span>
           </div>
           <div class="hadees-arabic" id="hadeesArabic"></div>
-          <p class="hadees-en" id="hadeesEnglish"></p>
+          <p class="hadees-roman-ar" id="hadeesRomanArabic"></p>
           <p class="hadees-ru" id="hadeesRomanUrdu"></p>
           <div class="hadees-footer">
             <span id="hadeesRef"></span>
@@ -693,7 +697,7 @@
     </div>
   </div>
 
-  <!-- CUSTOM IN-APP RESET MODAL (NO GITHUB.IO HEADER) -->
+  <!-- CUSTOM IN-APP RESET MODAL -->
   <div class="modal-backdrop" id="resetModal">
     <div class="modal-box">
       <div class="modal-title">Reset all Tasbih counts?</div>
@@ -705,7 +709,7 @@
   </div>
 
   <script>
-    const STORE_KEY = 'sawab_counting_state_v4';
+    const STORE_KEY = 'sawab_counting_state_v5';
     let state = JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {
       counts: { 'SubhanAllah': 0, 'Alhamdulillah': 0, 'Allahu Akbar': 0 },
       activeDhikr: 'SubhanAllah',
@@ -846,7 +850,6 @@
 
     document.getElementById('tasbihTapBtn').onclick = () => incrementDhikr();
 
-    // Custom Reset Modal
     const resetModal = document.getElementById('resetModal');
     document.getElementById('resetAllBtn').onclick = () => resetModal.classList.add('open');
     document.getElementById('cancelResetBtn').onclick = () => resetModal.classList.remove('open');
@@ -858,7 +861,7 @@
       resetModal.classList.remove('open');
     };
 
-    // Voice Tasbih (Web Speech API)
+    // Voice Tasbih
     let recognition = null;
     let listening = false;
     const voiceBtn = document.getElementById('voiceBtn');
@@ -911,47 +914,47 @@
 
     renderTasbih();
 
-    // ==================== HADEES OF THE DAY (TAP TO LISTEN, NO "ROMAN URDU:" LABEL) ====================
+    // ==================== HADEES OF THE DAY (ARABIC -> ROMAN URDU ARABIC -> ROMAN URDU TRANSLATION) ====================
     const HADEES_LIST = [
       {
         arabic: 'الطُّهُورُ شَطْرُ الْإِيمَانِ، وَالْحَمْدُ لِلَّهِ تَمْلَأُ الْمِيزَانَ',
-        en: 'Cleanliness is half of faith, and Alhamdulillah (Praise be to Allah) fills the Scale.',
+        romanArabic: 'At-tuhuru shatrul iman, wal-hamdulillahi tamla-ul mizan.',
         romanUrdu: 'Pakeezgi aadha imaan hai, aur Alhamdulillah kehna mizaan (tarazu) ko bhar deta hai.',
         ref: 'Sahih Muslim 223'
       },
       {
         arabic: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
-        en: 'Actions are judged only by intentions, and every person will have what they intended.',
+        romanArabic: 'Innamal a’malu bin-niyyat.',
         romanUrdu: 'Amaal ka daromadar sirf niyyaton par hai, aur har shakhs ko wahi milega jis ki usne niyyat ki.',
         ref: 'Sahih al-Bukhari 1'
       },
       {
         arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
-        en: 'The best among you are those who learn the Quran and teach it.',
+        romanArabic: 'Khairukum man ta’allamal Qur’ana wa ‘allamah.',
         romanUrdu: 'Tum mein se behtareen woh hai jo Quran seekhe aur dusron ko sikhaye.',
         ref: 'Sahih al-Bukhari 5027'
       },
       {
         arabic: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
-        en: 'Your smile for your brother is charity.',
+        romanArabic: 'Tabassumuka fi wajhi akhika laka sadaqah.',
         romanUrdu: 'Apne bhai ke samne muskurana bhi tumhare liye sadqa hai.',
         ref: 'Jami` at-Tirmidhi 1956'
       },
       {
         arabic: 'الدُّعَاءُ هُوَ الْعِبَادَةُ',
-        en: 'Supplication (Dua) is worship itself.',
+        romanArabic: 'Ad-du’a huwal ‘ibadah.',
         romanUrdu: 'Dua hi asal ibadat hai.',
         ref: 'Sunan Abi Dawud 1479'
       },
       {
         arabic: 'مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا',
-        en: 'Whoever sends blessings upon me once, Allah sends blessings upon him ten times.',
+        romanArabic: 'Man salla ‘alayya wahidatan sallallahu ‘alaihi ‘ashra.',
         romanUrdu: 'Jo shakhs mujh par ek martaba durood bheje, Allah us par das martaba rehmat nazil farmata hai.',
         ref: 'Sahih Muslim 408'
       },
       {
         arabic: 'أَحَبُّ الأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
-        en: 'The most beloved deeds to Allah are those that are most consistent, even if they are small.',
+        romanArabic: 'Ahabbul a’mali ilallahi adwamuha wa in qall.',
         romanUrdu: 'Allah ke nazdeek sab se pasandeeda amal woh hai jo hamesha kiya jaye, chaahe thoda hi kyun na ho.',
         ref: 'Sahih al-Bukhari 6464'
       }
@@ -966,7 +969,7 @@
       const dayNum = Math.floor(now.getTime() / 86400000);
       activeHadees = HADEES_LIST[dayNum % HADEES_LIST.length];
       document.getElementById('hadeesArabic').textContent = activeHadees.arabic;
-      document.getElementById('hadeesEnglish').textContent = `"${activeHadees.en}"`;
+      document.getElementById('hadeesRomanArabic').textContent = activeHadees.romanArabic;
       document.getElementById('hadeesRomanUrdu').textContent = activeHadees.romanUrdu;
       document.getElementById('hadeesRef').textContent = activeHadees.ref;
     }
@@ -981,7 +984,7 @@
         return;
       }
       const utter = new SpeechSynthesisUtterance(
-        `Hadees of the day. ${activeHadees.en}. ${activeHadees.romanUrdu}. ${activeHadees.ref}`
+        `Hadees of the day. ${activeHadees.romanArabic}. ${activeHadees.romanUrdu}. ${activeHadees.ref}`
       );
       utter.lang = 'en-IN';
       utter.rate = 0.92;
@@ -1088,7 +1091,6 @@
       return d;
     }
 
-    // Strict 12-hour AM/PM formatter (e.g., 3:16 PM instead of 15:16)
     function fmtTime12(d) {
       return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
     }
